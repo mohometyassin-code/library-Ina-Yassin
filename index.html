@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nova Library — UX/UI Designed</title>
+  <meta name="description" content="A polished UX/UI single-file library website with dark mode, search, filters, events, and accessible interactions." />
+
+  <style>
+    /* ========= Core Tokens ========= */
+    :root {
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --panel-2: #111b31;
+      --text: #e5e7eb;
+      --muted: #1f2937;
+      --accent: #60a5fa;
+      --accent-2: #34d399;
+      --ring: rgba(96,165,250,.35);
+      --shadow: 0 12px 28px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f7fb;
+        --panel: #ffffff;
+        --panel-2: #f9fafb;
+        --text: #111827;
+        --muted: #e5e7eb;
+        --accent: #2563eb;
+        --accent-2: #10b981;
+        --ring: rgba(37,99,235,.28);
+        --shadow: 0 12px 28px rgba(0,0,0,.08);
+      }
+    }
+    html[data-theme="light"] {
+      --bg: #f6f7fb; --panel:#ffffff; --panel-2:#f9fafb; --text:#111827; --muted:#e5e7eb; --accent:#2563eb; --accent-2:#10b981; --ring: rgba(37,99,235,.28); --shadow: 0 12px 28px rgba(0,0,0,.08);
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1220; --panel:#0f172a; --panel-2:#111b31; --text:#e5e7eb; --muted:#1f2937; --accent:#60a5fa; --accent-2:#34d399; --ring: rgba(96,165,250,.35); --shadow: 0 12px 28px rgba(0,0,0,.35);
+    }
+
+    /* ========= Reset ========= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial; color: var(--text); background:
+      radial-gradient(1000px 500px at 15% -5%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+      radial-gradient(900px 420px at 110% 0%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased; }
+    img, svg { display:block; max-width:100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    :focus-visible { outline: none; box-shadow: 0 0 0 4px var(--ring); border-radius: 10px; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+
+    /* ========= Layout ========= */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+    header.site {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(160%) blur(10px);
+      border-bottom: 1px solid var(--muted);
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+    }
+    .bar { height: 72px; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+    .brand { display:flex; align-items:center; gap:.8rem; }
+    .logo { width:42px; height:42px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display:grid; place-items:center; box-shadow: var(--shadow); }
+    .logo svg { width:22px; height:22px; fill:#fff; opacity:.95; }
+    .name { font-weight: 800; letter-spacing:.2px; }
+    .nav { display:flex; gap:.6rem; align-items:center; }
+    .btn { padding:.65rem .9rem; border:1px solid var(--muted); background:var(--panel); color:var(--text); border-radius:999px; cursor:pointer; transition: transform .08s ease,border-color .2s ease; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .search { position:relative; }
+    .search input { width:min(56vw, 460px); padding:.7rem 1rem .7rem 2.4rem; border-radius:999px; border:1px solid var(--muted); background:var(--panel-2); color:var(--text); }
+    .search svg { position:absolute; left:.7rem; top:50%; transform: translateY(-50%); opacity:.65; }
+
+    /* ========= Hero ========= */
+    .hero { padding: 2rem 0 1rem; }
+    .hero-grid { display:grid; grid-template-columns: 1.3fr 1fr; gap: 1.25rem; align-items: stretch; }
+    .hero-card { background: var(--panel); border: 1px solid var(--muted); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.3rem; position:relative; overflow:hidden; }
+    .hero-card h1 { margin:.2rem 0 .4rem; font-size: clamp(1.4rem, 2.6vw, 2rem); }
+    .hero-card p { opacity:.9; }
+    .kpis { display:grid; grid-template-columns: repeat(3,1fr); gap:1rem; }
+    .kpi { background: var(--panel); border:1px solid var(--muted); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; }
+    .kpi .v { display:block; font-weight:800; font-size:1.45rem; }
+    .kpi .l { opacity:.8; font-size:.95rem; }
+    .orn { position:absolute; right:-40px; bottom:-40px; width: 300px; opacity:.18; }
+
+    /* ========= Controls ========= */
+    .controls { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin: 1rem 0 1.25rem; }
+    .select, .chip, .input { border:1px solid var(--muted); background:var(--panel-2); color:var(--text); padding:.6rem .8rem; border-radius: 12px; }
+    .chip { border-style:dashed; cursor:pointer; }
+    .chip[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); }
+
+    /* ========= Main ========= */
+    .grid { display:grid; grid-template-columns: 1fr 320px; gap:1.25rem; align-items:start; }
+    .card { background: var(--panel); border:1px solid var(--muted); border-radius: var(--radius); box-shadow: var(--shadow); overflow:hidden; }
+
+    .books { display:grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .9rem; padding: 1rem; }
+    .book { display:flex; flex-direction:column; background:var(--panel-2); border:1px solid var(--muted); border-radius: 16px; overflow:hidden; transition: transform .18s ease; }
+    .book:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .cover { aspect-ratio: 3/4; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent)); display:grid; place-items:center; }
+    .meta { padding:.75rem; display:grid; gap:.35rem; }
+    .title { font-weight: 700; line-height:1.2; }
+    .author { opacity:.8; font-size:.95rem; }
+    .tags { display:flex; flex-wrap:wrap; gap:.3rem; }
+    .tag { font-size:.75rem; padding:.25rem .5rem; border-radius:999px; background: color-mix(in srgb, var(--accent) 12%, transparent); border:1px solid var(--muted); }
+    .actions { display:flex; gap:.45rem; margin-top:.45rem; }
+    .actions .btn { flex:1; text-align:center; }
+
+    /* ========= Sidebar ========= */
+    .sidebar { padding: 1rem; display:grid; gap:1rem; }
+    .widget { background: var(--panel); border:1px solid var(--muted); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; }
+    .widget h3 { margin:.2rem 0 .6rem; font-size:1.05rem; }
+
+    .event { display:grid; grid-template-columns: 56px 1fr; gap:.6rem; align-items:center; padding:.6rem; border-radius:12px; border:1px dashed var(--muted); }
+    .event .date { text-align:center; font-weight:800; }
+    .event .date .d { font-size:1.2rem; display:block; }
+    .event .date .m { font-size:.8rem; opacity:.8; text-transform:uppercase; letter-spacing:.6px; }
+
+    /* ========= Footer ========= */
+    footer { margin-top: 1.25rem; padding: 2rem 0; border-top:1px solid var(--muted); background: color-mix(in srgb, var(--panel) 92%, transparent); }
+    .footer-grid { display:grid; grid-template-columns: repeat(4,1fr); gap:1rem; }
+    .footer-grid h4 { margin:.2rem 0 .6rem; }
+    .footer-grid a { opacity:.9; }
+    .sub { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:1rem; opacity:.85; font-size:.95rem; }
+
+    /* ========= Dialog ========= */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding: 1rem; }
+    .dialog { width:min(760px, 96vw); background: var(--panel); border:1px solid var(--muted); border-radius: 16px; box-shadow: var(--shadow); overflow:hidden; }
+    .dialog header { position:static; border-bottom:1px solid var(--muted); background: var(--panel-2); }
+    .dialog .content { display:grid; grid-template-columns: 240px 1fr; gap:1rem; padding:1rem; }
+
+    /* ========= Responsive ========= */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+      .dialog .content { grid-template-columns: 1fr; }
+      .search input { width: min(72vw, 520px); }
+    }
+    @media (max-width: 540px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .search input { width: 66vw; }
+    }
+
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <!-- ======= Header ======= -->
+  <header class="site" role="banner" aria-label="Primary">
+    <div class="container">
+      <div class="bar">
+        <a href="#" class="brand" aria-label="Nova Library Home">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5A2.5 2.5 0 0 1 17.5 21H6a2 2 0 0 1-2-2V5.5Z"/><path fill="#fff" d="M7 6h9v2H7zm0 5h9v2H7zm0 5h6v2H7z"/></svg>
+          </span>
+          <span class="name">Nova Library</span>
+        </a>
+        <nav class="nav" aria-label="Global">
+          <div class="search" role="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m21 20.3-4.7-4.7a7.5 7.5 0 1 0-1 1L20.3 21zM10 16a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/></svg>
+            <label for="q" class="sr-only">Search books</label>
+            <input id="q" class="input" type="search" placeholder="Search titles, authors, tags…" aria-label="Search books" />
+          </div>
+          <button class="btn" id="themeBtn" aria-pressed="false">🌗 Theme</button>
+          <a class="btn" href="#contact">Contact</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======= Hero ======= -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-card">
+          <h1>Read. Learn. Belong.</h1>
+          <p>Welcome to our community library. Explore thousands of books, attend friendly events, and discover resources for every age and stage.</p>
+          <svg class="orn" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1">
+                <stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/>
+                <stop offset="1" stop-color="var(--accent-2)" stop-opacity=".35"/>
+              </linearGradient>
+            </defs>
+            <g fill="url(#g)">
+              <rect x="10" y="20" width="60" height="160" rx="8"/>
+              <rect x="80" y="40" width="40" height="140" rx="8"/>
+              <rect x="130" y="10" width="55" height="170" rx="8"/>
+            </g>
+          </svg>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><span class="v" id="kpiBooks">—</span><span class="l">Books in catalog</span></div>
+          <div class="kpi"><span class="v" id="kpiCategories">—</span><span class="l">Categories</span></div>
+          <div class="kpi"><span class="v" id="kpiEvents">—</span><span class="l">This month’s events</span></div>
+        </div>
+      </div>
+
+      <div class="controls" aria-label="Catalog controls">
+        <select id="category" class="select" aria-label="Filter by category">
+          <option value="all">All categories</option>
+        </select>
+        <select id="sort" class="select" aria-label="Sort books">
+          <option value="title-asc">Sort: Title (A→Z)</option>
+          <option value="title-desc">Sort: Title (Z→A)</option>
+          <option value="year-desc">Sort: Newest</option>
+          <option value="year-asc">Sort: Oldest</option>
+          <option value="rating-desc">Sort: Highest rated</option>
+        </select>
+        <button id="chipNew" class="chip" role="switch" aria-pressed="false">New (≤ 2 yrs)</button>
+        <span class="chip" id="resultCount">0 results</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= Main ======= -->
+  <main class="container grid" id="main">
+    <section class="card" aria-labelledby="catalogHeading">
+      <h2 id="catalogHeading" class="sr-only">Book catalog</h2>
+      <div id="bookGrid" class="books" aria-live="polite" aria-busy="true"></div>
+    </section>
+
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="widget">
+        <h3>Upcoming Events</h3>
+        <div id="events"></div>
+      </div>
+      <div class="widget" id="contact">
+        <h3>Ask a Librarian</h3>
+        <form id="contactForm" novalidate>
+          <label for="name">Name</label><br>
+          <input id="name" class="input" type="text" required placeholder="Your name" style="width:100%; margin:.35rem 0 .6rem" />
+          <label for="email">Email</label><br>
+          <input id="email" class="input" type="email" required placeholder="you@example.com" style="width:100%; margin:.35rem 0 .6rem" />
+          <label for="msg">Message</label><br>
+          <textarea id="msg" class="input" rows="4" required placeholder="How can we help?" style="width:100%; margin:.35rem 0 .9rem"></textarea>
+          <button class="btn" type="submit">Send</button>
+          <p id="formNote" role="status" style="margin:.6rem 0 0; opacity:.85"></p>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======= Footer ======= -->
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>About</h4>
+          <p class="small">Nova Library is a modern community hub for reading, learning, and connection.</p>
+        </div>
+        <div>
+          <h4>Services</h4>
+          <ul>
+            <li><a href="#">Borrow & Renew</a></li>
+            <li><a href="#">Research Help</a></li>
+            <li><a href="#">Children & Teens</a></li>
+            <li><a href="#">Digital Resources</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Visit</h4>
+          <ul>
+            <li>Mon–Fri: 9:00–18:00</li>
+            <li>Sat: 10:00–16:00</li>
+            <li>Sun: Closed</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Newsletter</h4>
+          <form id="newsForm">
+            <label class="sr-only" for="news">Email</label>
+            <input id="news" class="input" type="email" placeholder="you@example.com" required style="width:100%; margin:.35rem 0 .6rem" />
+            <button class="btn" type="submit" style="width:100%">Subscribe</button>
+            <p id="newsNote" role="status" style="margin:.5rem 0 0; opacity:.85"></p>
+          </form>
+        </div>
+      </div>
+      <div class="sub">
+        <span>© <span id="year"></span> Nova Library</span>
+        <span>Designed for humans — single‑file UX/UI</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======= Modal (Book Details) ======= -->
+  <div class="backdrop" id="dialogBackdrop" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="dialog">
+      <header class="bar" style="padding:.6rem 1rem;">
+        <h3 id="dialogTitle" style="margin:0; font-size:1.1rem">Title</h3>
+        <button class="btn" id="dialogClose" style="margin-left:auto">Close</button>
+      </header>
+      <div class="content">
+        <div>
+          <img id="dialogCover" alt="Book cover" style="width:100%; border-radius: 12px; border:1px solid var(--muted)" />
+        </div>
+        <div id="dialogBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======= Sample Data =======
+    const BOOKS = [
+      { id: 1, title: "The Silent Sea", author: "Elena Park", year: 2024, category: "Fiction", rating: 4.6, tags: ["mystery","ocean"], summary: "A coastal town hides decades of secrets. A journalist dives in.", isbn: "978-1-4028-9462-6" },
+      { id: 2, title: "Practical Web Design", author: "Noah Karim", year: 2025, category: "Technology", rating: 4.8, tags: ["web","ui","css"], summary: "Modern methods for building accessible, responsive sites.", isbn: "978-1-4028-9462-7" },
+      { id: 3, title: "Seeds of Tomorrow", author: "Lina Bekele", year: 2021, category: "Non‑Fiction", rating: 4.4, tags: ["climate","agriculture"], summary: "Regenerative farming stories across East Africa.", isbn: "978-1-4028-9462-8" },
+      { id: 4, title: "Mathematics In Color", author: "R. Okoye", year: 2020, category: "Education", rating: 4.1, tags: ["math","learning"], summary: "Visual proofs and playful puzzles for all ages.", isbn: "978-1-4028-9462-9" },
+      { id: 5, title: "Foundations of Data", author: "Maya Singh", year: 2019, category: "Technology", rating: 4.5, tags: ["data","analytics"], summary: "From spreadsheets to databases — a gentle guide.", isbn: "978-1-4028-9463-0" },
+      { id: 6, title: "River of Stars", author: "T. Alvarez", year: 2022, category: "Fiction", rating: 4.2, tags: ["family","journey"], summary: "A multigenerational saga set on the Magdalena.", isbn: "978-1-4028-9463-1" },
+      { id: 7, title: "Kitchens & Chemistry", author: "S. Rahman", year: 2018, category: "Non‑Fiction", rating: 4.0, tags: ["cooking","science"], summary: "The science behind delicious everyday meals.", isbn: "978-1-4028-9463-2" },
+      { id: 8, title: "Designing with Type", author: "A. Mensah", year: 2023, category: "Education", rating: 4.7, tags: ["typography","design"], summary: "Type systems, rhythm, and readability in practice.", isbn: "978-1-4028-9463-3" },
+      { id: 9, title: "Clean Energy Atlas", author: "J. Wondimu", year: 2024, category: "Non‑Fiction", rating: 4.9, tags: ["energy","maps"], summary: "A visual atlas of solar, wind, and hydro projects.", isbn: "978-1-4028-9463-4" },
+      { id: 10, title: "Algorithms for Humans", author: "N. Duarte", year: 2022, category: "Technology", rating: 4.3, tags: ["algorithms","coding"], summary: "Plain‑language algorithms with real‑world stories.", isbn: "978-1-4028-9463-5" },
+      { id: 11, title: "The Poetry of Addis", author: "Hanna Girma", year: 2017, category: "Fiction", rating: 4.1, tags: ["ethiopia","poetry"], summary: "Interwoven poems capturing a city’s pulse.", isbn: "978-1-4028-9463-6" },
+      { id: 12, title: "Mindful Minutes", author: "D. Carter", year: 2016, category: "Education", rating: 3.9, tags: ["mindfulness","classroom"], summary: "Quick practices to reset attention.", isbn: "978-1-4028-9463-7" }
+    ];
+
+    const EVENTS = [
+      { date: new Date().getFullYear() + "-09-05", title: "Author Talk: Elena Park", place: "Main Hall" },
+      { date: new Date().getFullYear() + "-09-12", title: "Kids Story Time", place: "Children’s Room" },
+      { date: new Date().getFullYear() + "-09-22", title: "Intro to Web Design", place: "Lab B" }
+    ];
+
+    // ======= Helpers =======
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+
+    const debounce = (fn, wait=100) => { let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), wait); }; };
+
+    function coverDataURL(title) {
+      const initials = title.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase();
+      const svg = `<?xml version='1.0' encoding='UTF-8'?>
+        <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'>
+          <defs><linearGradient id='g' x1='0' x2='1'>
+            <stop offset='0' stop-color='${getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()}' stop-opacity='.9'/>
+            <stop offset='1' stop-color='${getComputedStyle(document.documentElement).getPropertyValue('--accent-2').trim()}' stop-opacity='.9'/>
+          </linearGradient></defs>
+          <rect width='300' height='400' rx='16' fill='url(%23g)'/>
+          <text x='50%' y='52%' text-anchor='middle' font-family='Inter, Segoe UI, Roboto, Arial' font-size='96' fill='white' font-weight='800'>${initials}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function fmtDate(iso) { const d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString(undefined,{ month:'short', day:'numeric'}); }
+
+    function setTheme(mode) { const h=document.documentElement; h.setAttribute('data-theme', mode); localStorage.setItem('nova-theme', mode); }
+    function themeLabel(){ const m=localStorage.getItem('nova-theme')||'system'; return `Theme: ${m[0].toUpperCase()+m.slice(1)}`; }
+
+    // ======= Renderers =======
+    function renderCatalog(list){
+      const grid = $('#bookGrid'); grid.setAttribute('aria-busy','true');
+      grid.innerHTML = list.map(b=>`
+        <article class="book" data-id="${b.id}">
+          <div class="cover"><img alt="Cover of ${b.title}" src="${coverDataURL(b.title)}"></div>
+          <div class="meta">
+            <div class="title">${b.title}</div>
+            <div class="author">${b.author} • ${b.year}</div>
+            <div class="tags">${b.tags.map(t=>`<span class='tag'>${t}</span>`).join('')}</div>
+            <div class="actions">
+              <button class="btn" data-action="details">Details</button>
+              <button class="btn" data-action="borrow">Borrow</button>
+            </div>
+          </div>
+        </article>`).join('');
+      grid.setAttribute('aria-busy','false');
+      $('#resultCount').textContent = `${list.length} result${list.length!==1?'s':''}`;
+      $('#kpiBooks').textContent = BOOKS.length.toLocaleString();
+    }
+
+    function renderCategories(){
+      const sel = $('#category');
+      const cats = Array.from(new Set(BOOKS.map(b=>b.category))).sort();
+      for(const c of cats){ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o);} 
+      $('#kpiCategories').textContent = cats.length;
+    }
+
+    function renderEvents(){
+      const box=$('#events');
+      box.innerHTML = EVENTS.map(e=>`
+        <div class="event">
+          <div class="date"><span class="d">${fmtDate(e.date)}</span><span class="m">${new Date(e.date).toLocaleDateString(undefined,{weekday:'short'})}</span></div>
+          <div><div style="font-weight:700">${e.title}</div><div style="opacity:.85">${e.place}</div></div>
+        </div>`).join('');
+      $('#kpiEvents').textContent = EVENTS.length;
+    }
+
+    // ======= Filters / Sort =======
+    function getFilters(){
+      const q = $('#q').value.trim().toLowerCase();
+      const cat = $('#category').value;
+      const sort = $('#sort').value;
+      const onlyNew = $('#chipNew').getAttribute('aria-pressed') === 'true';
+      return { q, cat, sort, onlyNew };
+    }
+
+    function applyFilters(){
+      const { q, cat, sort, onlyNew } = getFilters();
+      let list = BOOKS.filter(b=>{
+        const searchable = [b.title, b.author, b.tags.join(' '), b.category, String(b.year)].join(' ').toLowerCase();
+        const matchQ = !q || searchable.includes(q);
+        const matchC = cat==='all' || b.category===cat;
+        const matchN = !onlyNew || (new Date().getFullYear() - b.year <= 2);
+        return matchQ && matchC && matchN;
+      });
+      const [key, dir] = sort.split('-');
+      list.sort((a,b)=>{ let av=a[key], bv=b[key]; if(typeof av==='string'){ av=av.toLowerCase(); bv=bv.toLowerCase(); } return av<bv ? (dir==='asc'?-1:1) : av>bv ? (dir==='asc'?1:-1) : 0; });
+      renderCatalog(list);
+    }
+
+    // ======= Dialog =======
+    function openDialog(book){
+      $('#dialogTitle').textContent = book.title;
+      $('#dialogCover').src = coverDataURL(book.title);
+      $('#dialogBody').innerHTML = `
+        <p><strong>Author:</strong> ${book.author}</p>
+        <p><strong>Published:</strong> ${book.year}</p>
+        <p><strong>Category:</strong> ${book.category}</p>
+        <p><strong>Rating:</strong> ${book.rating} / 5</p>
+        <p style="opacity:.9">${book.summary}</p>
+        <p><strong>ISBN:</strong> ${book.isbn}</p>`;
+      $('#dialogBackdrop').style.display='flex';
+      $('#dialogClose').focus();
+    }
+    function closeDialog(){ $('#dialogBackdrop').style.display='none'; }
+
+    // ======= Events =======
+    document.addEventListener('click', (e)=>{
+      const act = e.target.dataset.action;
+      if(act==='details'){
+        const id = Number(e.target.closest('.book').dataset.id);
+        const book = BOOKS.find(b=>b.id===id); openDialog(book);
+      }
+      if(act==='borrow'){
+        const card = e.target.closest('.book');
+        const title = card.querySelector('.title').textContent;
+        alert(`Borrow request submitted for:\n\n“${title}”\n\n(Connect to your backend to complete this.)`);
+      }
+    });
+
+    $('#dialogBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='dialogBackdrop') closeDialog(); });
+    $('#dialogClose').addEventListener('click', closeDialog);
+
+    $('#q').addEventListener('input', debounce(applyFilters,120));
+    $('#category').addEventListener('change', applyFilters);
+    $('#sort').addEventListener('change', applyFilters);
+
+    const chipNew = $('#chipNew');
+    chipNew.addEventListener('click', ()=>{
+      const v = chipNew.getAttribute('aria-pressed')==='true' ? 'false' : 'true';
+      chipNew.setAttribute('aria-pressed', v); applyFilters();
+    });
+
+    $('#contactForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const ok = e.target.checkValidity();
+      const note = $('#formNote');
+      if(!ok){ note.textContent='Please complete all fields.'; return; }
+      note.textContent='Thanks! We\'ll get back to you shortly.'; e.target.reset();
+    });
+
+    $('#newsForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const ok = e.target.checkValidity();
+      const note = $('#newsNote');
+      if(!ok){ note.textContent='Enter a valid email.'; return; }
+      note.textContent='You\'re subscribed! 🎉'; e.target.reset();
+    });
+
+    // ======= Theme =======
+    const themeBtn = $('#themeBtn');
+    function cycleTheme(){
+      const current = localStorage.getItem('nova-theme') || 'system';
+      const next = current==='system' ? 'light' : current==='light' ? 'dark' : 'system';
+      setTheme(next); themeBtn.textContent = '🌗 ' + themeLabel(); themeBtn.setAttribute('aria-pressed', String(next==='dark'));
+    }
+    themeBtn.addEventListener('click', cycleTheme);
+
+    // ======= Init =======
+    (function init(){
+      $('#year').textContent = new Date().getFullYear();
+      const saved = localStorage.getItem('nova-theme') || 'system'; setTheme(saved); themeBtn.textContent = '🌗 ' + themeLabel();
+      renderCategories(); renderEvents(); applyFilters();
+    })();
+  </script>
+</body>
+</html>
